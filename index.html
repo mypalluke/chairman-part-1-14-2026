@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chairman App - Jan 14</title>
+<style>
+    /* APP THEME */
+    :root {
+        --primary: #1976D2; 
+        --primary-dark: #1565C0;
+        --accent: #FFC107;
+        --bg: #F5F5F5;
+        --card-bg: #FFFFFF;
+        --text: #212121;
+        --text-secondary: #757575;
+        --timer-bg: #E3F2FD;
+        --timer-text: #0D47A1;
+        --border: #E0E0E0;
+        
+        /* Research Colors */
+        --scripture-bg: #FFF8E1;
+        --scripture-border: #FFD54F;
+        --pub-bg: #F5F5F5;
+        --pub-border: #9E9E9E;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding-bottom: 140px; 
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* HEADER */
+    header {
+        background-color: var(--primary);
+        color: white;
+        padding: 15px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 1.1rem;
+        flex-grow: 1;
+        text-align: center;
+        font-weight: 500;
+    }
+
+    .back-btn {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+        padding: 0 10px;
+        margin-right: 10px;
+    }
+
+    /* CONTAINER */
+    .container {
+        padding: 15px;
+        max-width: 600px;
+        margin: 0 auto;
+        display: none;
+    }
+
+    .container.active {
+        display: block;
+        animation: fadeIn 0.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* CARDS */
+    .card {
+        background: var(--card-bg);
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .card-header {
+        background-color: #f9f9f9;
+        padding: 12px 15px;
+        font-weight: 600;
+        color: var(--primary);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .card-body {
+        padding: 15px;
+        line-height: 1.6;
+        font-size: 0.95rem;
+    }
+
+    /* DROPDOWNS */
+    .dropdown-btn {
+        background-color: #f1f5f9;
+        color: var(--primary);
+        border: 1px solid var(--primary);
+        padding: 12px;
+        width: 100%;
+        text-align: left;
+        font-weight: bold;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .dropdown-btn:after {
+        content: '▼';
+        font-size: 0.7rem;
+    }
+    
+    .dropdown-btn.active:after {
+        content: '▲';
+    }
+
+    .dropdown-content {
+        display: none;
+        padding: 15px;
+        background-color: #fff;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        margin-bottom: 15px;
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+
+    .scripture-text {
+        font-family: "Georgia", serif;
+        white-space: pre-wrap;
+        color: #333;
+    }
+
+    .research-block {
+        margin-bottom: 20px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+    }
+    .research-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    
+    .research-title {
+        font-weight: bold;
+        color: var(--primary-dark);
+        display: block;
+        margin-bottom: 8px;
+        font-size: 1rem;
+    }
+
+    /* AGENDA ITEMS */
+    .agenda-item {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+    }
+
+    .time-badge {
+        background-color: var(--primary);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        min-width: 55px;
+        text-align: center;
+        margin-right: 15px;
+    }
+
+    /* STOPWATCH */
+    .timer-widget {
+        background-color: var(--timer-bg);
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        border: 1px solid #BBDEFB;
+    }
+
+    .time-display {
+        font-size: 3.5rem;
+        font-weight: 700;
+        color: var(--timer-text);
+        font-family: monospace;
+        margin-bottom: 10px;
+    }
+
+    .timer-controls {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 50px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+    }
+    .btn-start { background-color: #4CAF50; color: white; }
+    .btn-stop { background-color: #F44336; color: white; }
+    .btn-reset { background-color: #607D8B; color: white; }
+
+    /* NOTES DRAWER */
+    .notes-drawer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background-color: white;
+        border-top: 1px solid #ccc;
+        padding: 10px;
+        z-index: 200;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    .notes-drawer textarea {
+        width: 100%;
+        height: 70px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 10px;
+        font-size: 16px;
+        font-family: inherit;
+    }
+    
+    /* Outline Styles */
+    .outline-list {
+        list-style-type: disc;
+        padding-left: 20px;
+        margin-bottom: 15px;
+    }
+    .outline-list li {
+        margin-bottom: 8px;
+    }
+    .outline-sub {
+        font-weight: bold;
+        display: block;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+
+<!-- HOME VIEW -->
+<div id="view-home" class="container active">
+    <div style="text-align: center; padding: 20px;">
+        <h2 style="color: var(--primary); margin: 0;">Midweek Meeting</h2>
+        <div style="color: var(--text-secondary); margin-top: 5px;">Jan 14, 2026 | Murphy, NC</div>
+        <div style="font-weight: bold; margin-top: 5px;">Chairman: Luke Holland</div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Program Outline</div>
+        
+        <div class="agenda-item" onclick="navTo('view-part1')">
+            <div class="time-badge">7:00</div>
+            <div class="item-details">
+                <div class="item-title">Opening & Comments</div>
+                <div class="item-subtitle">Song 120, Prayer</div>
+            </div>
+        </div>
+
+        <div class="agenda-item" onclick="navTo('view-part2a')">
+            <div class="time-badge">7:06</div>
+            <div class="item-details">
+                <div class="item-title">1. Shebna's Downfall</div>
+                <div class="item-subtitle">Joseph Schulte (10 min)</div>
+            </div>
+        </div>
+        
+        <div class="agenda-item" onclick="navTo('view-part2b')">
+            <div class="time-badge">7:16</div>
+            <div class="item-details">
+                <div class="item-title">2. Spiritual Gems</div>
+                <div class="item-subtitle">Larry Goodwin (10 min)</div>
+            </div>
+        </div>
+
+         <div class="agenda-item" onclick="navTo('view-part2c')">
+            <div class="time-badge">7:26</div>
+            <div class="item-details">
+                <div class="item-title">3. Bible Reading</div>
+                <div class="item-subtitle">Steve Palese (4 min)</div>
+            </div>
+        </div>
+
+        <div class="agenda-item" onclick="navTo('view-part3a')">
+            <div class="time-badge">7:31</div>
+            <div class="item-details">
+                <div class="item-title">4. Starting Conversation</div>
+                <div class="item-subtitle">Jordan Peterson</div>
+            </div>
+        </div>
+
+        <div class="agenda-item" onclick="navTo('view-part3b')">
+            <div class="time-badge">7:33</div>
+            <div class="item-details">
+                <div class="item-title">5. Starting Conversation</div>
+                <div class="item-subtitle">Kerri Bailey</div>
+            </div>
+        </div>
+
+        <div class="agenda-item" onclick="navTo('view-part3c')">
+            <div class="time-badge">7:37</div>
+            <div class="item-details">
+                <div class="item-title">6. Following Up</div>
+                <div class="item-subtitle">Krystal McCann</div>
+            </div>
+        </div>
+
+        <div class="agenda-item" onclick="navTo('view-part3d')">
+            <div class="time-badge">7:40</div>
+            <div class="item-details">
+                <div class="item-title">7. Role Models Talk</div>
+                <div class="item-subtitle">Weston Holland</div>
+            </div>
+        </div>
+
+        <div class="agenda-item" onclick="navTo('view-part4b')">
+            <div class="time-badge">7:51</div>
+            <div class="item-details">
+                <div class="item-title">8. Local Needs</div>
+                <div class="item-subtitle">Ralph Simmerok (15 min)</div>
+            </div>
+        </div>
+
+        <div class="agenda-item" onclick="navTo('view-part4c')">
+            <div class="time-badge">8:06</div>
+            <div class="item-details">
+                <div class="item-title">9. Congregation Study</div>
+                <div class="item-subtitle">Matt Kruse (30 min)</div>
+            </div>
+        </div>
+
+        <div class="agenda-item" onclick="navTo('view-part5')">
+            <div class="time-badge">8:36</div>
+            <div class="item-details">
+                <div class="item-title">Conclusion</div>
+                <div class="item-subtitle">Announcements, Prayer</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 1. OPENING -->
+<div id="view-part1" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>Opening</h1>
+    </header>
+    <div class="timer-widget">
+        <div class="time-display" id="timer-1">00:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer(1)">Start</button>
+            <button class="btn btn-stop" onclick="stopTimer(1)">Stop</button>
+            <button class="btn btn-reset" onclick="resetTimer(1)">Reset</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Opening Comments</p>
+            <p><strong>Participant:</strong> Luke Holland (Chairman)</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Introduction Script</div>
+        <div class="card-body">
+            <p>Welcome to our Midweek Meeting for the week of January 13-19. Tonight we begin our study of Isaiah chapters 21 through 23. The focus of our Treasures talk will be on the vital lesson of humility as we look at the downfall of Shebna. We will also learn about the "wilderness of the sea" and the "Valley of Vision" in our Spiritual Gems part. Our Bible reading tonight covers the prophecy against Tyre. During our Living as Christians section, we have an important part regarding our Local Needs and the Hiawasse Build Safety Plan. Let's start with Song 120 and a prayer.</p>
+        </div>
+    </div>
+    <div class="notes-drawer">
+        <textarea id="note-1" placeholder="Type comments here..." oninput="saveNote(1)"></textarea>
+    </div>
+</div>
+
+<!-- 2A. SHEBNA TALK -->
+<div id="view-part2a" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>1. Shebna's Downfall</h1>
+    </header>
+    <div class="timer-widget">
+        <div class="time-display" id="timer-2">00:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer(2)">Start</button>
+            <button class="btn btn-stop" onclick="stopTimer(2)">Stop</button>
+            <button class="btn btn-reset" onclick="resetTimer(2)">Reset</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Lessons From Shebna's Downfall</p>
+            <p><strong>Participant:</strong> Joseph Schulte</p>
+        </div>
+    </div>
+
+    <!-- NEW OUTLINE CARD -->
+    <div class="card">
+        <div class="card-header">Talk Outline</div>
+        <div class="card-body">
+            <span class="outline-sub">I. Shebna's High Position and Pride (Isa 22:15-16)</span>
+            <ul class="outline-list">
+                <li>Shebna served as steward "in charge of the house" under King Hezekiah.</li>
+                <li>Developed bad trait of pride, seeking his own glory.</li>
+                <li>Hewed out an opulent burial place for himself in a high place/crag.</li>
+            </ul>
+
+            <span class="outline-sub">II. Jehovah's Discipline and Removal (Isa 22:17-21)</span>
+            <ul class="outline-list">
+                <li>Jehovah hurled him down violently and deposed him from his office.</li>
+                <li>Replaced by Eliakim.</li>
+                <li>Shebna later served as secretary under Eliakim (Isa 36:3).</li>
+            </ul>
+
+            <span class="outline-sub">III. Three Lessons from Shebna's Experience</span>
+            <ul class="outline-list">
+                <li><strong>Lesson 1: Humility in Privileges.</strong> Pride leads to a crash (Prov 16:18). Strive for a humble view of self; give credit to Jehovah (1 Cor 4:7).</li>
+                <li><strong>Lesson 2: Responding to Correction.</strong> Discipline is evidence of God's love (Prov 3:11, 12). Remain malleable and avoid resentment (1 Pet 5:6, 7).</li>
+                <li><strong>Lesson 3: Administering Discipline.</strong> Imitate Jehovah by hating the wrong while looking for the good in the person (Jude 22, 23).</li>
+            </ul>
+        </div>
+    </div>
+
+    <button class="dropdown-btn" onclick="toggleDropdown('shebna-dropdown')">Isaiah 22:15-19 & Watchtower Research</button>
+    <div id="shebna-dropdown" class="dropdown-content scripture-text">Isaiah 22:15-19
+New World Translation of the Holy Scriptures (Study Edition)
+15 This is what the Sovereign Lord, Jehovah of armies, says: “Go in to this steward, to Shebʹna,+ who is in charge of the house,* and say, 16 ‘What is your interest here, and who is there of interest to you here, that you hewed out a burial place here for yourself?’ He is hewing out his burial place in a high place; he is cutting out a resting-place* for himself in a crag. 17 ‘Look! Jehovah will hurl you down violently, O man, and seize you forcibly. 18 He will certainly wrap you up tightly and hurl you like a ball into a wide land. There you will die, and there your glorious chariots will be, a disgrace to your master’s house. 19 And I will depose you from your position and throw you out of your office.
+
+Discipline—Evidence of God’s Love
+The Watchtower (Study)—2018 | March
+
+7. Who was Shebna, and what bad trait did he begin to develop?
+7 To underscore the value of discipline, let us consider two individuals whom Jehovah disciplined: Shebna, who lived in the time of King Hezekiah, and Graham, a brother in our day. As the steward “in charge of the house”​—presumably that of Hezekiah—​Shebna had considerable authority. (Isa. 22:15) Sadly, though, he became proud, seeking his own glory. He even had an opulent tomb made for himself, and he rode in “glorious chariots”!​—Isa. 22:16-18.
+
+Humbly adjusting our attitude leads to God’s blessing
+8. How did Jehovah discipline Shebna, and with what result?
+8 Because Shebna pursued glory for himself, God ‘threw him out of his office’ and replaced him with Eliakim. (Isa. 22:19-21) This change occurred when Assyrian King Sennacherib was intending to attack Jerusalem. Sometime later, that king sent high officials to Jerusalem, along with a large army, to demoralize the Jews and intimidate Hezekiah into surrendering. (2 Ki. 18:17-25) Eliakim was sent to speak to the officials, but he was not alone. He was accompanied by two others, one of whom was Shebna, now serving as secretary. Might this not suggest that Shebna did not give way to bitterness and resentment but instead humbly accepted his lesser responsibilities? If so, what lessons can we learn from the account? Let us consider three.
+
+9-11. (a) What important lessons can we learn from Shebna’s experience? (b) How are you encouraged by Jehovah’s treatment of Shebna?
+9 First, Shebna lost his position. His experience bears out the warning that “pride is before a crash, and a haughty spirit before stumbling.” (Prov. 16:18) If you have privileges in the congregation, perhaps with a measure of prominence, will you strive to maintain a humble view of yourself? Will you give credit to Jehovah for any gifts you have or for what you have accomplished? (1 Cor. 4:7) The apostle Paul wrote: “I tell everyone there among you not to think more of himself than it is necessary to think, but to think so as to have a sound mind.”​—Rom. 12:3.
+
+Loving discipline can be God’s way of molding us
+
+Isaiah 36:3
+New World Translation of the Holy Scriptures (Study Edition)
+3 Then E·liʹa·kim+ son of Hil·kiʹah, who was in charge of the household,* Shebʹna+ the secretary, and Joʹah son of Aʹsaph the recorder came out to him.
+
+10 Second, in strongly reproving Shebna, Jehovah may have been showing that he did not consider Shebna beyond recovery. (Prov. 3:11, 12) What a fine lesson for those who lose privileges of service in God’s congregation today! Instead of being angry and resentful, may they continue to serve God to the best of their ability in their new situation, viewing the discipline as evidence of Jehovah’s love. Remember, our Father will not consider us beyond hope if we humble ourselves before him. (Read 1 Peter 5:6, 7.) Loving discipline can be God’s way of molding us, so let us remain malleable in his hands.
+
+11 Third, Jehovah’s treatment of Shebna provides a valuable lesson for those who are authorized to administer discipline, such as parents and Christian overseers. The lesson? While Jehovah’s discipline can reflect his hatred of sin, it can also show his concern for the person who sinned. If as a parent or an overseer you must administer discipline, will you imitate Jehovah, hating the wrong while looking for the good in your child or fellow believer?​—Jude 22, 23.</div>
+
+    <div class="notes-drawer">
+        <textarea id="note-2" placeholder="Notes for Joseph Schulte..." oninput="saveNote(2)"></textarea>
+    </div>
+</div>
+
+<!-- 2B. GEMS -->
+<div id="view-part2b" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>2. Spiritual Gems</h1>
+    </header>
+    <div class="timer-widget">
+        <div class="time-display" id="timer-3">00:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer(3)">Start</button>
+            <button class="btn btn-stop" onclick="stopTimer(3)">Stop</button>
+            <button class="btn btn-reset" onclick="resetTimer(3)">Reset</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Spiritual Gems (Isaiah 21-23)</p>
+            <p><strong>Participant:</strong> Larry Goodwin</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Unedited Research</div>
+        <div class="card-body">
+            <div class="research-block">
+                <span class="research-title">Isaiah 21:1 — "Wilderness of the Sea"</span>
+                Babylon, though not located on the shore of a literal sea, is called "the wilderness of the sea" because of its geographical context. The city was built on a flat plain through which the Euphrates and Tigris rivers flowed. Historically, these rivers would overflow their banks annually during the flood season, turning the entire region into a vast, marshy wilderness that looked like a sea. Thus, the prophecy uses this imagery to describe the land that would eventually be left desolate.
+            </div>
+        </div>
+    </div>
+
+    <button class="dropdown-btn" onclick="toggleDropdown('gems-scripture-dropdown')">Isaiah 21, 22, & 23 (Scripture Text)</button>
+    <div id="gems-scripture-dropdown" class="dropdown-content scripture-text">21 A pronouncement against the wilderness of the sea:*+
+It is coming like storm winds that sweep through in the south,
+From the wilderness, from a fearsome land.+
+ 2 A harsh vision has been told to me:
+The treacherous one is acting treacherously,
+And the destroyer is destroying.
+Go up, O Eʹlam! Lay siege, O Meʹdi·a!+
+I will put an end to all the sighing she caused.+
+ 3 That is why I am in great anguish.*+
+Convulsions have seized me,
+Like those of a woman giving birth.
+I am too distressed to hear;
+I am too disturbed to see.
+ 4 My heart falters; I shudder in terror.
+The twilight I longed for makes me tremble.
+ 5 Set the table and arrange the seats!
+Eat and drink!+
+Get up, you princes, anoint* the shield!
+ 6 For this is what Jehovah said to me:
+“Go, post a lookout and have him report what he sees.”
+ 7 And he saw a war chariot with a team of horses,
+A war chariot of donkeys,
+A war chariot of camels.
+He watched carefully, with great attentiveness.
+ 8 Then he called out like a lion:
+“Upon the watchtower, O Jehovah, I am standing constantly by day,
+And I am stationed at my guardpost every night.+
+ 9 Look at what is coming:
+Men in a war chariot with a team of horses!”+
+Then he spoke up and said:
+“She has fallen! Babylon has fallen!+
+All the graven images of her gods he has shattered to the ground!”+
+10 O my people who have been threshed,
+The product* of my threshing floor,+
+I have reported to you what I have heard from Jehovah of armies, the God of Israel.
+	11 A pronouncement against Duʹmah:*
+Someone is calling out to me from Seʹir:+
+“Watchman, what of the night?
+Watchman, what of the night?”
+12 The watchman said:
+“The morning is coming, and also the night.
+If you would inquire, inquire.
+Come again!”
+	13 A pronouncement against the desert plain:
+In the forest in the desert plain you will spend the night,
+O caravans of Deʹdan.+
+14 Bring water to meet the thirsty one,
+You inhabitants of the land of Teʹma,+
+And bring bread for the one fleeing.
+15 For they have fled from the swords, from the drawn sword,
+From the bent bow, and from the cruelty of the war.
+	16 For this is what Jehovah said to me: “Within one year, like the years of a hired worker,* all the glory of Keʹdar+ will come to an end. 17 The remaining bowmen of the warriors of Keʹdar will be few, for Jehovah the God of Israel has spoken.”
+	22 A pronouncement about the Valley of Vision:*+
+What is the matter with you that you have all gone up to the roofs?
+ 2 You were full of turmoil,
+A boisterous city, an exultant town.
+Your slain were not slain with the sword,
+Nor did they die in battle.+
+ 3 All your dictators have fled together.+
+They were taken prisoner without need of a bow.
+All who were found were taken prisoner,+
+Even though they had fled far away.
+ 4 That is why I said: “Turn your eyes away from me,
+And I will weep bitterly.+
+Do not insist on comforting me
+Over the destruction of the daughter of* my people.+
+ 5 For it is a day of confusion and of defeat and of panic,+
+From the Sovereign Lord, Jehovah of armies,
+In the Valley of Vision.
+There is a demolishing of the wall+
+And a cry to the mountain.
+ 6 Eʹlam+ picks up the quiver
+With manned chariots and horses,*
+And Kir+ uncovers* the shield.
+ 7 Your choicest valleys*
+Will become full of war chariots,
+And the horses* will take their positions at the gate,
+ 8 And the screen* of Judah will be removed.
+	“In that day you will look toward the armory of the House of the Forest,+ 9 and you will see the many breaches of the City of David.+ And you will collect the waters of the lower pool.+ 10 Count the houses of Jerusalem, and pull down the houses to reinforce the wall. 11 Make a basin between the two walls for the water of the old pool, but you will not look to its Grand Maker, and you will not see the One who formed it long ago.
+12 In that day the Sovereign Lord, Jehovah of armies,
+Will call for weeping and mourning,+
+For shaved heads and the wearing of sackcloth.
+13 But instead, there is celebration and rejoicing,
+The killing of cattle and the slaughtering of sheep,
+The eating of meat and the drinking of wine.+
+‘Let us eat and drink, for tomorrow we will die.’”+
+	14 Then Jehovah of armies revealed himself in my ears: “‘This error will not be atoned in your behalf until you people die,’+ says the Sovereign Lord, Jehovah of armies.”
+	15 This is what the Sovereign Lord, Jehovah of armies, says: “Go in to this steward, to Shebʹna,+ who is in charge of the house,* and say, 16 ‘What is your interest here, and who is there of interest to you here, that you hewed out a burial place here for yourself?’ He is hewing out his burial place in a high place; he is cutting out a resting-place* for himself in a crag. 17 ‘Look! Jehovah will hurl you down violently, O man, and seize you forcibly. 18 He will certainly wrap you up tightly and hurl you like a ball into a wide land. There you will die, and there your glorious chariots will be, a disgrace to your master’s house. 19 And I will depose you from your position and throw you out of your office.
+	20 “‘In that day I will call my servant E·liʹa·kim+ the son of Hil·kiʹah, 21 and I will clothe him with your robe and firmly bind your sash around him,+ and I will give your authority* into his hand. And he will be a father to the inhabitants of Jerusalem and to the house of Judah. 22 And I will put the key of the house of David+ on his shoulder. He will open and no one will shut; and he will shut and no one will open. 23 I will drive him in as a peg in a lasting place, and he will become as a throne of glory to the house of his father. 24 And they will hang on him all the glory* of the house of his father, the descendants and the offspring,* all the small vessels, the bowl-shaped vessels, as well as all the large jars.
+	25 “‘In that day,’ declares Jehovah of armies, ‘the peg that is driven in a lasting place will be removed,+ and it will be cut down and fall, and the load that it supported will fall to ruin, for Jehovah himself has spoken.’”
+	23 A pronouncement about Tyre:+
+Wail, you ships of Tarʹshish!+
+For the port has been destroyed; it cannot be entered.
+From the land of Kitʹtim+ it has been revealed to them.
+ 2 Be silent, you inhabitants of the coastland.
+The merchants from Siʹdon+ who cross the sea have filled you.
+ 3 Over many waters went the grain* of Shiʹhor,*+
+The harvest of the Nile, her revenue,
+Bringing the profit of the nations.+
+ 4 Be ashamed, O Siʹdon, you stronghold of the sea,
+Because the sea has said:
+“I have not had birth pains, and I have not given birth,
+Nor have I brought up young men or raised young women.”*+
+ 5 As when they heard the report about Egypt,+
+People will be in anguish over the report about Tyre.+
+ 6 Cross over to Tarʹshish!
+Wail, you inhabitants of the coastland!
+ 7 Is this your city that was exultant from long ago, from her early times?
+Her feet used to take her to distant lands to reside.
+ 8 Who has decided this against Tyre,
+The bestower of crowns,
+Whose merchants were princes,
+Whose tradesmen were honored in all the earth?+
+ 9 Jehovah of armies himself has decided this,
+To profane her pride over all her beauty,
+To humiliate all those who were honored throughout the earth.+
+10 Cross over your land like the Nile River, O daughter of Tarʹshish.
+There is no longer any shipyard.*+
+11 He has stretched his hand out over the sea;
+He has shaken kingdoms.
+Jehovah has ordered the annihilation of Phoe·niʹcia’s strongholds.+
+12 And he says: “You will exult no more,+
+O oppressed one, the virgin daughter of Siʹdon.
+Get up, cross over to Kitʹtim.+
+Even there you will find no rest.”
+13 Look! The land of the Chal·deʹans.+
+This is the people—As·syrʹi·a+ was not the one—
+They made her a place for those haunting the desert.
+They have erected their siege towers;
+They have stripped bare her fortified towers,+
+Reducing her to a crumbling ruin.
+14 Wail, you ships of Tarʹshish,
+For your stronghold has been destroyed.+
+	15 In that day Tyre will be forgotten for 70 years,+ the same as the lifetime* of one king. At the end of 70 years, it will happen to Tyre as in the song of a prostitute:
+16 “Take a harp, go around the city, O forgotten prostitute.
+Play your harp skillfully;
+Sing many songs,
+So that they will remember you.”
+17 At the end of 70 years, Jehovah will turn his attention to Tyre, and she will return to her hire and prostitute herself with all the world’s kingdoms on the face of the earth. 18 Her profit and her hire will become something holy to Jehovah. It will not be stored or laid away, because her hire will be for those dwelling before Jehovah, so that they may eat to satisfaction and wear elegant clothing.+</div>
+
+    <div class="notes-drawer">
+        <textarea id="note-3" placeholder="Notes for Larry Goodwin..." oninput="saveNote(3)"></textarea>
+    </div>
+</div>
+
+<!-- 2C. BIBLE READING -->
+<div id="view-part2c" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>3. Bible Reading</h1>
+    </header>
+    <div class="timer-widget">
+        <div class="time-display" id="timer-4">00:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer(4)">Start</button>
+            <button class="btn btn-stop" onclick="stopTimer(4)">Stop</button>
+            <button class="btn btn-reset" onclick="resetTimer(4)">Reset</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Bible Reading (Isaiah 23:1-14)</p>
+            <p><strong>Participant:</strong> Steve Palese</p>
+        </div>
+    </div>
+    
+    <button class="dropdown-btn" onclick="toggleDropdown('reading-scripture')">Isaiah 23:1-14 (Scripture Text)</button>
+    <div id="reading-scripture" class="dropdown-content scripture-text">23 A pronouncement about Tyre:+
+Wail, you ships of Tarʹshish!+
+For the port has been destroyed; it cannot be entered.
+From the land of Kitʹtim+ it has been revealed to them.
+ 2 Be silent, you inhabitants of the coastland.
+The merchants from Siʹdon+ who cross the sea have filled you.
+ 3 Over many waters went the grain* of Shiʹhor,*+
+The harvest of the Nile, her revenue,
+Bringing the profit of the nations.+
+ 4 Be ashamed, O Siʹdon, you stronghold of the sea,
+Because the sea has said:
+“I have not had birth pains, and I have not given birth,
+Nor have I brought up young men or raised young women.”*+
+ 5 As when they heard the report about Egypt,+
+People will be in anguish over the report about Tyre.+
+ 6 Cross over to Tarʹshish!
+Wail, you inhabitants of the coastland!
+ 7 Is this your city that was exultant from long ago, from her early times?
+Her feet used to take her to distant lands to reside.
+ 8 Who has decided this against Tyre,
+The bestower of crowns,
+Whose merchants were princes,
+Whose tradesmen were honored in all the earth?+
+ 9 Jehovah of armies himself has decided this,
+To profane her pride over all her beauty,
+To humiliate all those who were honored throughout the earth.+
+10 Cross over your land like the Nile River, O daughter of Tarʹshish.
+There is no longer any shipyard.*+
+11 He has stretched his hand out over the sea;
+He has shaken kingdoms.
+Jehovah has ordered the annihilation of Phoe·niʹcia’s strongholds.+
+12 And he says: “You will exult no more,+
+O oppressed one, the virgin daughter of Siʹdon.
+Get up, cross over to Kitʹtim.+
+Even there you will find no rest.”
+13 Look! The land of the Chal·deʹans.+
+This is the people—As·syrʹi·a+ was not the one—
+They made her a place for those haunting the desert.
+They have erected their siege towers;
+They have stripped bare her fortified towers,+
+Reducing her to a crumbling ruin.
+14 Wail, you ships of Tarʹshish,
+For your stronghold has been destroyed.+</div>
+
+    <div class="card">
+        <div class="card-header">Counsel Point Research</div>
+        <div class="card-body">
+            <p><strong>SUMMARY:</strong> Read aloud exactly what is on the page.</p>
+            <p><strong>HOW TO DO IT:</strong><br>
+            Prepare well. Determine why the passage was written. Practice reading word groupings, not just individual words. Beware of inserting, skipping over, or substituting words. Observe all punctuation marks.</p>
+            <p>Ask a friend to monitor your reading and to point out any words that you read inaccurately.</p>
+            <p>Pronounce each word correctly. If you do not know how to pronounce a word, look it up in a dictionary, listen to an audio recording of the publication, or ask a good reader for help.</p>
+            <p>Speak clearly. Enunciate carefully, holding your head high and opening your mouth wide. Make an effort to pronounce each syllable.</p>
+            <p>Do not enunciate so precisely that your reading becomes unnatural.</p>
+        </div>
+    </div>
+
+    <div class="notes-drawer">
+        <textarea id="note-4" placeholder="Notes for Steve Palese..." oninput="saveNote(4)"></textarea>
+    </div>
+</div>
+
+<!-- 4. STARTING CONVERSATION (JORDAN) -->
+<div id="view-part3a" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>4. Starting Conversation</h1>
+    </header>
+    <div class="timer-widget">
+        <div class="time-display" id="timer-5">00:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer(5)">Start</button>
+            <button class="btn btn-stop" onclick="stopTimer(5)">Stop</button>
+            <button class="btn btn-reset" onclick="resetTimer(5)">Reset</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Starting a Conversation</p>
+            <p><strong>Student:</strong> Jordan Peterson</p>
+            <p><strong>Assistant:</strong> Amy Longdyke</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Unedited Research</div>
+        <div class="card-body">
+            Setting: Informal Witnessing. Goal: Without sharing a Bible truth, find a natural way to let the person know that you are one of Jehovah's Witnesses. The student should focus on conversational naturalness. <b>Avoid sounding like they are giving a prepared speech.</b> The objective is to establish an identity as a Witness in a relaxed environment, perhaps by mentioning a recent spiritual event or the fact that they are on their way to a meeting or volunteer work.
+            <br><br>
+            <strong>Counsel Point (Naturalness):</strong> wait for right opportunity. Establish identity as Witness in relaxed environment. Avoid sounding stiff or robotic. Use everyday language and transition smoothly from a general topic to your identity as a servant of Jehovah.
+        </div>
+    </div>
+
+    <button class="dropdown-btn" onclick="toggleDropdown('patience-dropdown')">Show Approach Strategy</button>
+    <div id="patience-dropdown" class="dropdown-content">
+        Be patient. Do not feel that you must introduce a Bible truth immediately. Wait for the right opportunity so that you can bring it up naturally. Sometimes, this may mean waiting until the next conversation you have with the person.
+    </div>
+
+    <div class="notes-drawer">
+        <textarea id="note-5" placeholder="Counsel for Jordan Peterson..." oninput="saveNote(5)"></textarea>
+    </div>
+</div>
+
+<!-- 5. STARTING CONVERSATION (KERRI) -->
+<div id="view-part3b" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>5. Starting Conversation</h1>
+    </header>
+    <div class="timer-widget">
+        <div class="time-display" id="timer-6">00:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer(6)">Start</button>
+            <button class="btn btn-stop" onclick="stopTimer(6)">Stop</button>
+            <button class="btn btn-reset" onclick="resetTimer(6)">Reset</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Starting a Conversation</p>
+            <p><strong>Student:</strong> Kerri Bailey</p>
+            <p><strong>Assistant:</strong> Coralie Schulte</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Unedited Research</div>
+        <div class="card-body">
+            Setting: House to House. Goal: Share a truth from Appendix A of the Love People brochure. The student should demonstrate how to select a topic that matches the householder's interest. Appendix A includes basic, relatable Bible truths such as "Does God care about us?" or "How can we have a happy family life?" The student should use a friendly, non-confrontational tone and leave the door open for a return visit.
+            <br><br>
+            <strong>Counsel Point (Interest in Others):</strong> flexible, select topic matching householder interest. Friendly, non-confrontational. Observe surroundings or listen to the householder's comments to find a point that truly matters to them.
+        </div>
+    </div>
+    <div class="notes-drawer">
+        <textarea id="note-6" placeholder="Counsel for Kerri Bailey..." oninput="saveNote(6)"></textarea>
+    </div>
+</div>
+
+<!-- 6. FOLLOWING UP (KRYSTAL) -->
+<div id="view-part3c" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>6. Following Up</h1>
+    </header>
+    <div class="timer-widget">
+        <div class="time-display" id="timer-7">00:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer(7)">Start</button>
+            <button class="btn btn-stop" onclick="stopTimer(7)">Stop</button>
+            <button class="btn btn-reset" onclick="resetTimer(7)">Reset</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Following Up</p>
+            <p><strong>Student:</strong> Krystal McCann</p>
+            <p><strong>Assistant:</strong> Diane Simmerok</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Unedited Research</div>
+        <div class="card-body">
+            Setting: House to House. The person is busy. Goal: Demonstrate how to handle a busy householder with respect while still trying to leave a thought or make a definite appointment to return. The student should show discernment—not pushing if the person is truly rushed, but offering a brief point or a brochure for them to read later.
+            <br><br>
+            <strong>Counsel Point (Perseverance):</strong> handle busy householder with respect. Make definite appointment. Show discernment. Perseverance doesn't mean being annoying; it means being diligent in finding a better time to share the message.
+        </div>
+    </div>
+    <div class="notes-drawer">
+        <textarea id="note-7" placeholder="Counsel for Krystal McCann..." oninput="saveNote(7)"></textarea>
+    </div>
+</div>
+
+<!-- 7. ROLE MODELS TALK (WESTON) -->
+<div id="view-part3d" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>7. Role Models Talk</h1>
+    </header>
+    <div class="timer-widget">
+        <div class="time-display" id="timer-8">00:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer(8)">Start</button>
+            <button class="btn btn-stop" onclick="stopTimer(8)">Stop</button>
+            <button class="btn btn-reset" onclick="resetTimer(8)">Reset</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Choose a Good Role Model (ijwyp 71)</p>
+            <p><strong>Participant:</strong> Weston Holland</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Unedited Research</div>
+        <div class="card-body">
+            Based on the article "How Can I Choose a Good Role Model?" (ijwyp 71). The talk should explain that a role model is not someone who is famous or popular, but someone whose qualities you want to imitate. Focus on: Identifying admiring qualities, looking for those qualities in people who love Jehovah, and observing how they handle success and failure.
+            <br><br>
+            <strong>Counsel Point (Appropriate Use of Visual Aids):</strong> Explain role model qualities. Use visual aids to make the point clear, memorable, and impactful. Ensure that any images or charts used are large enough for the audience to see and relevant to the lesson being taught.
+        </div>
+    </div>
+    <div class="notes-drawer">
+        <textarea id="note-8" placeholder="Counsel for Weston Holland..." oninput="saveNote(8)"></textarea>
+    </div>
+</div>
+
+<!-- 8. LOCAL NEEDS (RALPH) -->
+<div id="view-part4b" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>8. Local Needs</h1>
+    </header>
+    <div class="timer-widget">
+        <div class="time-display" id="timer-9">00:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer(9)">Start</button>
+            <button class="btn btn-stop" onclick="stopTimer(9)">Stop</button>
+            <button class="btn btn-reset" onclick="resetTimer(9)">Reset</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Hiawasse Build Safety Plan</p>
+            <p><strong>Participant:</strong> Ralph Simmerok</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Unedited Research</div>
+        <div class="card-body">
+            This part is critical for the upcoming construction project at the Hiawasse site. Ralph will review the specific safety protocols that all volunteers must follow. This includes the mandatory use of safety vests, hard hats, and proper footwear. He will also discuss the "buddy system" on-site and how to report any hazards or injuries immediately to the safety overseer. Prohibited items, break areas, and equipment storage will be highlighted.
+        </div>
+    </div>
+    <div class="notes-drawer">
+        <textarea id="note-9" placeholder="Notes for Ralph Simmerok..." oninput="saveNote(9)"></textarea>
+    </div>
+</div>
+
+<!-- 9. CBS (MATT) -->
+<div id="view-part4c" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>9. Congregation Study</h1>
+    </header>
+    <div class="timer-widget">
+        <div class="time-display" id="timer-10">00:00</div>
+        <div class="timer-controls">
+            <button class="btn btn-start" onclick="startTimer(10)">Start</button>
+            <button class="btn btn-stop" onclick="stopTimer(10)">Stop</button>
+            <button class="btn btn-reset" onclick="resetTimer(10)">Reset</button>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Lessons 52-53 (lfb)</p>
+            <p><strong>Conductor:</strong> Matt Kruse</p>
+            <p><strong>Reader:</strong> Aiden Harrison</p>
+        </div>
+    </div>
+
+    <!-- Dropdowns for Study Materials -->
+    <button class="dropdown-btn" onclick="toggleDropdown('cbs-l52-story')">LESSON 52: Jehovah’s Fiery Army (Story)</button>
+    <div id="cbs-l52-story" class="dropdown-content">
+        <div class="research-block">
+            Jehovah’s Fiery Army
+            The king of Syria, Ben-hadad, kept attacking Israel. But the prophet Elisha warned the king of Israel each time, so he was able to escape. So Ben-hadad decided to kidnap Elisha. He found out that Elisha was in the city of Dothan, and he sent the Syrian army there to capture him.
+            The Syrians came to Dothan at night. The next morning, Elisha’s servant went outside and saw that the city was surrounded by a large army. He was terrified and shouted: ‘Elisha, what should we do?’ Elisha told him: ‘There are more with us than with them.’ At that moment, Jehovah made Elisha’s servant see that the mountains all around the city were full of horses and fiery war chariots.
+
+            When the Syrian soldiers tried to capture Elisha, he prayed: ‘Jehovah, please make them blind.’ Suddenly, although they could still see, the soldiers had no idea where they were. Elisha told the soldiers: ‘You are in the wrong city. Follow me, I will take you to the man you are looking for.’ They followed Elisha all the way to Samaria, where the king of Israel lived.
+            Too late, the Syrians realized where they were. The king of Israel asked Elisha: ‘Should I kill them?’ Did Elisha use this as an opportunity to get even with these people who had tried to hurt him? No. Elisha said: ‘Do not kill them. Give them a meal, and send them on their way.’ So the king spread a huge feast for them and then sent them home.
+
+            “This is the confidence that we have toward him, that no matter what we ask according to his will, he hears us.”​—1 John 5:14
+            Questions: How did Jehovah protect Elisha and his attendant? Do you think that Jehovah can protect you too?
+        </div>
+    </div>
+
+    <button class="dropdown-btn" onclick="toggleDropdown('cbs-l52-scripture')">2 Kings 6:8-24 (Scripture Text)</button>
+    <div id="cbs-l52-scripture" class="dropdown-content scripture-text">2 Kings 6:8-24
+New World Translation of the Holy Scriptures (Study Edition)
+8 Now the king of Syria went to war against Israel.+ He consulted with his servants and said: “I will encamp at such and such a place with you.” 9 Then the man of the true God+ sent word to the king of Israel, saying: “Beware of passing by this place, because that is where the Syrians are coming down.” 10 So the king of Israel sent word to the place that the man of the true God had warned him about. He kept warning him, and he stayed away from there on several occasions.*+
+	11 This enraged the king* of Syria, so he summoned his servants and said to them: “Tell me! Who among us is on the side of the king of Israel?” 12 Then one of his servants said: “None of us, my lord the king! It is E·liʹa·kim the prophet in Israel who tells the king of Israel the things that you say in your own bedroom.”+ 13 He said: “Go and find out where he is, so that I may send men to capture him.” Later the report was made to him: “He is in Doʹthan.”+ 14 He immediately sent horses and war chariots there, as well as a large army; they came by night and surrounded the city.
+	15 When the attendant* of the man of the true God rose early and went outside, he saw that an army with horses and war chariots was surrounding the city. At once the attendant said to him: “Alas, my master! What are we to do?” 16 But he said: “Do not be afraid!+ For there are more who are with us than those who are with them.”+ 17 Then E·liʹsha began to pray and say: “O Jehovah, open his eyes, please, that he may see.”+ Immediately Jehovah opened the attendant’s eyes and he saw, and look! the mountainous region was full of horses and war chariots of fire+ all around E·liʹsha.+
+	18 When the Syrians came down to him, E·liʹsha prayed to Jehovah and said: “Please, strike this nation with blindness.”+ So he struck them with blindness, just as E·liʹsha had requested. 19 E·liʹsha now said to them: “This is not the way, and this is not the city. Follow me, and let me lead you to the man you are looking for.” However, he led them to Sa·marʹi·a.+
+	20 When they arrived in Sa·marʹi·a, E·liʹsha said: “O Jehovah, open their eyes so that they may see.” So Jehovah opened their eyes, and they saw that they were in the middle of Sa·marʹi·a. 21 When the king of Israel saw them, he said to E·liʹsha: “Should I strike them down, should I strike them down, my father?” 22 But he said: “You must not strike them down. Do you strike down those whom you have taken captive with your sword and with your bow? Give them bread and water so they may eat and drink+ and return to their lord.” 23 So he spread a great feast for them, and they ate and drank, after which he sent them away to return to their lord. And not once did the marauder bands of the Syrians+ come again into the land of Israel.
+	24 Afterward Ben-haʹdad the king of Syria gathered all his army* together and went up and besieged Sa·marʹi·a.+</div>
+
+    <button class="dropdown-btn" onclick="toggleDropdown('cbs-l53-story')">LESSON 53: The Courage of Jehoiada (Story)</button>
+    <div id="cbs-l53-story" class="dropdown-content">
+        <div class="research-block">
+            The Courage of Jehoiada
+            Jezebel had a daughter called Athaliah, who was just as wicked as her mother. Athaliah was married to the king of Judah. When her husband died, her son began to rule. But when her son died, Athaliah made herself the ruler of Judah. Then she tried to destroy the entire royal line, murdering anyone who could become ruler instead of her, even her own grandsons. Everyone was afraid of her.
+            High Priest Jehoiada and his wife, Jehosheba, knew that what Athaliah was doing was very bad. They risked their lives to hide one of Athaliah’s grandsons, a baby named Jehoash. They raised him at the temple.
+            When Jehoash was seven years old, Jehoiada gathered all the chieftains and Levites and told them: ‘Guard the doors of the temple, and don’t let anyone in.’ Then Jehoiada made Jehoash the king of Judah and put a crown on his head. The people of Judah shouted: ‘Long live the king!’
+
+            Queen Athaliah heard the roar of the crowd and rushed to the temple. When she saw the new king, she cried out: “Conspiracy! Conspiracy!” The chieftains grabbed the wicked queen, took her away, and put her to death. But what about the bad influence she’d had on the nation? Jehoiada helped the nation to make a covenant with Jehovah in which they promised to worship only Him. Jehoiada had them tear down the temple of Baal and smash the idols to pieces. He appointed the priests and Levites to work at the temple so that the people could worship there again. He assigned gatekeepers to guard the temple so that no one unclean could enter. Then Jehoiada and the chieftains took Jehoash to the palace and put him on the throne. The people of Judah rejoiced. They could serve Jehovah, finally free from wicked Athaliah and from Baal worship. Do you see how Jehoiada’s courage helped many people?
+            “Do not become fearful of those who kill the body but cannot kill the soul; rather, fear him who can destroy both soul and body in Gehenna.”​—Matthew 10:28
+            Questions: How did Jehoiada show courage? Do you think that Jehovah can help you be brave?
+        </div>
+    </div>
+
+    <button class="dropdown-btn" onclick="toggleDropdown('cbs-2k11-scripture')">2 Kings 11:1–12:12 (Scripture Text)</button>
+    <div id="cbs-2k11-scripture" class="dropdown-content scripture-text">2 Kings 11:1-12:12
+New World Translation of the Holy Scriptures (Study Edition)
+11 Now when Ath·a·liʹah,+ A·ha·ziʹah’s mother, saw that her son had died,+ she rose up and destroyed the entire royal line.*+ 2 However, Je·hoshʹe·ba the daughter of King Je·hoʹram, A·ha·ziʹah’s sister, took Je·hoʹash+ the son of A·ha·ziʹah and stole him away from among the sons of the king who were to be put to death, keeping him and his nurse in an inner bedroom. They managed to keep him concealed from Ath·a·liʹah, so he was not put to death. 3 He remained with her for six years, hidden at the house of Jehovah, while Ath·a·liʹah was ruling over the land.
+	4 In the seventh year, Je·hoiʹa·da sent for the chiefs of hundreds of the Caʹri·an bodyguard and of the palace guards*+ and had them come to him at the house of Jehovah. He made a pact* with them and had them swear to it at the house of Jehovah, and then he showed them the son of the king.+ 5 He ordered them: “This is what you are to do: One third of you will be on duty on the Sabbath and will keep strict watch over the king’s house,*+ 6 another third will be at the Gate of the Foundation, and another third will be at the gate behind the palace guards. You will take turns watching over the house. 7 Your two divisions that are supposed to be off duty on the Sabbath must keep strict watch over the house of Jehovah to protect the king. 8 You must surround the king on every side, each with his weapons in hand. Anyone entering within the ranks will be put to death. Stay with the king wherever he goes.”*
+	9 The chiefs of hundreds+ did exactly what Je·hoiʹa·da the priest had commanded. So each one took his men who were on duty on the Sabbath, together with those who were off duty on the Sabbath, and they came in to Je·hoiʹa·da the priest.+ 10 The priest then gave the chiefs of hundreds the spears and the circular shields that had belonged to King David, which were in the house of Jehovah. 11 And the palace guards+ took their positions, each with his weapons in hand, from the right side of the house to the left side of the house, by the altar+ and by the house, all around the king. 12 Then Je·hoiʹa·da brought the king’s son+ out and put on him the crown* and the Testimony,*+ and they made him king and anointed him. They began to clap their hands and say: “Long live the king!”+
+	13 When Ath·a·liʹah heard the sound of the people running, she immediately came to the people at the house of Jehovah.+ 14 Then she saw the king standing there by the pillar according to the custom.+ The chiefs and the trumpeters+ were with the king, and all the people of the land were rejoicing and blowing the trumpets. At this Ath·a·liʹah ripped her garments apart and cried out: “Conspiracy! Conspiracy!” 15 But Je·hoiʹa·da the priest commanded the chiefs of hundreds,+ those appointed over the army, and said to them: “Take her out from among the ranks, and if anyone follows her, put him to death with the sword!” For the priest had said: “Do not put her to death in the house of Jehovah.” 16 So they seized her, and when she reached the place where the horses enter the king’s house,*+ she was put to death there.
+	17 Then Je·hoiʹa·da made a covenant between Jehovah and the king and the people,+ that they would continue as the people of Jehovah, and he also made a covenant between the king and the people.+ 18 After that all the people of the land came to the house* of Baʹal and tore down his altars,+ completely smashed his images,+ and killed Matʹtan the priest of Baʹal+ in front of the altars.
+	Then the priest appointed overseers over the house of Jehovah.+ 19 Further, he took the chiefs of hundreds,+ the Caʹri·an bodyguard, the palace guards,+ and all the people of the land to escort the king down from the house of Jehovah, and they came to the king’s house* by the way of the gate of the palace guard. He then sat on the throne of the kings.+ 20 So all the people of the land rejoiced and the city was quiet, for they had put Ath·a·liʹah to death with the sword at the king’s house.
+	21 Je·hoʹash+ was seven years old when he became king.+
+	12 In the seventh year of Jeʹhu,+ Je·hoʹash+ became king, and he reigned for 40 years in Jerusalem. His mother’s name was Zibʹi·ah from Beʹer-sheʹba.+ 2 Je·hoʹash continued doing what was right in Jehovah’s eyes all the days that Je·hoiʹa·da the priest instructed him. 3 However, the high places+ were not removed, and the people were still sacrificing and making sacrificial smoke on the high places.
+	4 Je·hoʹash said to the priests: “Take all the money that is brought to the house of Jehovah for the holy offerings,+ the money for which each one is assessed,+ the money given as an estimated value for a person,* and all the money that each person’s heart is moved to bring to the house of Jehovah.+ 5 The priests will personally take it from their donors* and use it to repair the house, wherever any damage is* found.”+
+	6 By the 23rd year of King Je·hoʹash, the priests had not yet repaired the damage to the house.+ 7 So King Je·hoʹash called Je·hoiʹa·da+ the priest and the other priests and said to them: “Why are you not repairing the damage to the house? Therefore, do not take any more money from your donors unless it is used to repair the house.”+ 8 At that the priests agreed not to take any more money from the people and not to be responsible for repairing the house.
+	9 Je·hoiʹa·da the priest then took a chest+ and bored a hole in its lid and put it next to the altar on the right as one enters the house of Jehovah. That is where the priests who served as doorkeepers would put all the money that was brought into the house of Jehovah.+ 10 Whenever they saw that there was a great deal of money in the chest, the secretary of the king and the high priest would come up and collect* and count the money that had been brought to the house of Jehovah.+ 11 They would give the money that had been counted to those appointed over the work being done in the house of Jehovah. They, in turn, paid it to the woodworkers and to the builders who were working at the house of Jehovah,+ 12 as well as to the masons and the stonecutters. They also bought timbers and hewn stones for repairing the damage to the house of Jehovah and used the money for all the other expenses incurred in repairing the house.</div>
+
+    <button class="dropdown-btn" onclick="toggleDropdown('cbs-2c21-scripture')">2 Chronicles 21:1-6 (Scripture Text)</button>
+    <div id="cbs-2c21-scripture" class="dropdown-content scripture-text">2 Chronicles 21:1-6
+New World Translation of the Holy Scriptures (Study Edition)
+21 Then Je·hoshʹa·phat was laid to rest with his forefathers and was buried with his forefathers in the City of David; and his son Je·hoʹram became king in his place.+ 2 His brothers, Je·hoshʹa·phat’s sons, were Az·a·riʹah, Je·hiʹel, Zech·a·riʹah, Az·a·riʹah, Miʹcha·el, and Sheph·a·tiʹah; all of these were the sons of King Je·hoshʹa·phat of Israel. 3 And their father had given them many gifts in silver and gold, and valuable things, along with fortified cities in Judah;+ but he gave the kingdom to Je·hoʹram,+ for he was the firstborn.
+	4 When Je·hoʹram had taken control of the kingdom of his father, he strengthened his position by killing all his brothers+ with the sword, as well as some of the princes of Israel. 5 Je·hoʹram was 32 years old when he became king, and he reigned for eight years in Jerusalem.+ 6 He walked in the way of the kings of Israel,+ just as those of the house of Aʹhab had done, for Aʹhab’s daughter had become his wife;+ and he kept doing what was bad in Jehovah’s eyes.</div>
+
+    <button class="dropdown-btn" onclick="toggleDropdown('cbs-2c22-scripture')">2 Chronicles 22:10-12 (Scripture Text)</button>
+    <div id="cbs-2c22-scripture" class="dropdown-content scripture-text">2 Chronicles 22:10-12
+New World Translation of the Holy Scriptures (Study Edition)
+10 When Ath·a·liʹah,+ A·ha·ziʹah’s mother, saw that her son had died, she rose up and destroyed the entire royal line* of the house of Judah.+ 11 However, Je·ho·shabʹe·ath the daughter of the king took Je·hoʹash+ the son of A·ha·ziʹah and stole him away from among the sons of the king who were to be put to death, and she put him and his nurse in an inner bedroom. Je·ho·shabʹe·ath the daughter of King Je·hoʹram+ (she was the wife of Je·hoiʹa·da+ the priest and a sister of A·ha·ziʹah) managed to keep him concealed from Ath·a·liʹah, so that she did not put him to death.+ 12 He remained with them for six years, hidden at the house of the true God, while Ath·a·liʹah was ruling over the land.</div>
+
+    <button class="dropdown-btn" onclick="toggleDropdown('cbs-2c23-scripture')">2 Chronicles 23:1–24:16 (Scripture Text)</button>
+    <div id="cbs-2c23-scripture" class="dropdown-content scripture-text">2 Chronicles 23:1-24:16
+New World Translation of the Holy Scriptures (Study Edition)
+23 In the seventh year, Je·hoiʹa·da acted courageously and made a pact* with the chiefs of hundreds,+ namely, Az·a·riʹah the son of Je·roʹham, Ishʹma·el the son of Je·ho·haʹnan, Az·a·riʹah the son of Oʹbed, Ma·a·seiʹah the son of A·daiʹah, and E·li·shaʹphat the son of Zichʹri. 2 Then they went throughout Judah and gathered together the Levites+ from all the cities of Judah and the heads of the paternal houses of Israel. When they came to Jerusalem, 3 the entire congregation made a covenant+ with the king in the house of the true God, after which he said to them:
+	“Look! The king’s son will reign, just as Jehovah promised concerning the sons of David.+ 4 This is what you are to do: One third of the priests and of the Levites who will be on duty+ on the Sabbath will be doorkeepers;+ 5 another third will be at the house* of the king,+ and the other third will be at the Gate of the Foundation, and all the people will be in the courtyards of the house of Jehovah.+ 6 Do not let anyone enter the house of Jehovah except the priests and the Levites who are ministering.+ These may enter because they are a holy group, and all the people will keep the obligation to Jehovah. 7 The Levites must surround the king on every side, each with his weapons in hand. Anyone entering the house will be put to death. Stay with the king wherever he goes.”*
+	8 The Levites and all Judah did exactly what Je·hoiʹa·da the priest had commanded. So each one took his men who were on duty on the Sabbath, together with those who were off duty on the Sabbath,+ for Je·hoiʹa·da the priest had not dismissed the divisions+ from their duty. 9 Je·hoiʹa·da the priest then gave the chiefs of hundreds+ the spears and the bucklers* and the circular shields that had belonged to King David,+ which were in the house of the true God.+ 10 He then stationed all the people, each with his weapon* in hand, from the right side of the house to the left side of the house, by the altar and by the house, all around the king. 11 Then they brought the king’s son+ out and put on him the crown* and the Testimony*+ and made him king, and Je·hoiʹa·da and his sons anointed him. Then they said: “Long live the king!”+
+	12 When Ath·a·liʹah heard the sound of the people running and praising the king, she immediately came to the people at the house of Jehovah.+ 13 Then she saw the king standing there by his pillar at the entrance. The princes+ and the trumpeters were with the king, and all the people of the land were rejoicing+ and blowing the trumpets, and the singers with musical instruments were leading* the praises. At this Ath·a·liʹah ripped her garments apart and cried out: “Conspiracy! Conspiracy!” 14 But Je·hoiʹa·da the priest brought out the chiefs of hundreds, those appointed over the army, and said to them: “Take her out from among the ranks, and if anyone follows her, put him to death with the sword!” For the priest had said: “Do not put her to death in the house of Jehovah.” 15 So they seized her, and when she reached the entrance of the Horse Gate of the king’s house,* they immediately put her to death there.
+	16 Then Je·hoiʹa·da made a covenant between himself and all the people and the king, that they would continue as the people of Jehovah.+ 17 After that all the people came to the house* of Baʹal and tore it down,+ and they smashed his altars and his images,+ and they killed Matʹtan the priest of Baʹal+ in front of the altars. 18 Then Je·hoiʹa·da put the oversight of the house of Jehovah in the hands of the priests and the Levites, whom David had assigned in divisions over the house of Jehovah to offer up the burnt sacrifices of Jehovah+ according to what is written in the Law of Moses,+ with rejoicing and with song, as directed by* David. 19 He also stationed the gatekeepers+ by the gates of the house of Jehovah, so that no one unclean in any respect could enter. 20 He now took the chiefs of hundreds,+ the nobles, the rulers of the people, and all the people of the land and escorted the king down from the house of Jehovah. Then they came through the upper gate to the king’s house* and seated the king on the throne+ of the kingdom.+ 21 So all the people of the land rejoiced and the city was quiet, for they had put Ath·a·liʹah to death with the sword.
+	24 Je·hoʹash was seven years old when he became king,+ and he reigned for 40 years in Jerusalem. His mother’s name was Zibʹi·ah from Beʹer-sheʹba.+ 2 Je·hoʹash continued doing what was right in Jehovah’s eyes all the days of Je·hoiʹa·da the priest.+ 3 Je·hoiʹa·da chose two wives for him, and he became father to sons and daughters.
+	4 Afterward it was the heart’s desire of Je·hoʹash to renovate the house of Jehovah.+ 5 So he gathered the priests and the Levites together and said to them: “Go out to the cities of Judah and collect money from all Israel to repair the house of your God+ from year to year; and you should act quickly in the matter.” But the Levites did not act quickly.+ 6 So the king called Je·hoiʹa·da the chief and said to him:+ “Why have you not required the Levites to bring in from Judah and Jerusalem the sacred tax ordered by Moses+ the servant of Jehovah, the sacred tax of the congregation of Israel, for the tent of the Testimony?+ 7 For the sons of Ath·a·liʹah,+ that wicked woman, had broken into the house of the true God,+ and they had used all the holy things of the house of Jehovah for the Baʹals.” 8 Then, at the king’s order, a chest+ was made and placed outside at the gate of the house of Jehovah.+ 9 After that a proclamation was issued throughout Judah and Jerusalem to bring to Jehovah the sacred tax+ that Moses the servant of the true God had imposed on Israel in the wilderness. 10 All the princes and all the people rejoiced,+ and they kept bringing contributions and dropping them into the chest until it was full.*
+	11 Whenever the Levites brought the chest in to be turned over to the king and they saw that there was a great deal of money in it, the secretary of the king and the commissioner of the chief priest would come and empty the chest,+ and then they would take it back to its place. That was what they did from day to day, and they gathered money in abundance. 12 Then the king and Je·hoiʹa·da would give it to those supervising the work of the service of Jehovah’s house, and they would hire the stonecutters and the craftsmen for renovating Jehovah’s house,+ and also workers in iron and copper to repair Jehovah’s house. 13 And those supervising the work got it started, and the repair work progressed under their supervision, and they restored the house of the true God to its proper condition and reinforced it. 14 And as soon as they finished, they brought the money that was left over to the king and Je·hoiʹa·da, and they used it to make utensils for the house of Jehovah, utensils for the ministry and for making offerings and cups and utensils of gold and of silver.+ And they would offer up burnt sacrifices+ at the house of Jehovah regularly all the days of Je·hoiʹa·da.
+	15 When Je·hoiʹa·da was old and satisfied with years, he died; he was 130 years old at his death. 16 So they buried him in the City of David along with the kings,+ because he had done good in Israel+ with respect to the true God and His house.</div>
+
+    <div class="notes-drawer">
+        <textarea id="note-10" placeholder="Notes for Matt Kruse..." oninput="saveNote(10)"></textarea>
+    </div>
+</div>
+
+<!-- 10. CONCLUSION -->
+<div id="view-part5" class="container">
+    <header>
+        <button class="back-btn" onclick="navTo('view-home')">&#8592;</button>
+        <h1>Conclusion</h1>
+    </header>
+    <div class="card">
+        <div class="card-header">Assignment Details</div>
+        <div class="card-body">
+            <p><strong>Title:</strong> Concluding Comments</p>
+            <p><strong>Participant:</strong> Luke Holland (Chairman)</p>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Aggregated Notes Summary</div>
+        <div class="card-body">
+            <textarea id="all-notes-summary" style="width:100%; height:250px; padding:10px; border:1px solid #ccc; font-family:inherit;"></textarea>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Closing Script</div>
+        <div class="card-body">
+            That concludes our meeting for tonight. We have much to reflect on—from Shebna's example to Jehoiada's courage. Next week, we will continue Isaiah. Stay for a few minutes if you have safety questions. Song 3 and a prayer offered by Phillip Goers.
+        </div>
+    </div>
+</div>
+
+<script>
+    function navTo(viewId) {
+        document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        window.scrollTo(0,0);
+        if(viewId === 'view-part5') populateConclusionNotes();
+    }
+
+    function toggleDropdown(id) {
+        const content = document.getElementById(id);
+        const btn = content.previousElementSibling;
+        const isVisible = content.style.display === 'block';
+        
+        // Toggle current
+        content.style.display = isVisible ? 'none' : 'block';
+        btn.classList.toggle('active', !isVisible);
+    }
+
+    let timers = {};
+    function startTimer(id) {
+        if (timers[id] && timers[id].interval) return;
+        if (!timers[id]) timers[id] = { elapsed: 0, interval: null, startTime: 0 };
+        timers[id].startTime = Date.now() - timers[id].elapsed;
+        timers[id].interval = setInterval(() => {
+            timers[id].elapsed = Date.now() - timers[id].startTime;
+            updateDisplay(id);
+        }, 100);
+    }
+    function stopTimer(id) {
+        if (timers[id]) { clearInterval(timers[id].interval); timers[id].interval = null; }
+    }
+    function resetTimer(id) {
+        stopTimer(id); timers[id] = { elapsed: 0, interval: null, startTime: 0 }; updateDisplay(id);
+    }
+    function updateDisplay(id) {
+        const totalSec = Math.floor(timers[id].elapsed / 1000);
+        const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+        const s = (totalSec % 60).toString().padStart(2, '0');
+        const display = document.getElementById(`timer-${id}`);
+        if(display) display.textContent = `${m}:${s}`;
+    }
+
+    function saveNote(id) {
+        const val = document.getElementById(`note-${id}`).value;
+        localStorage.setItem(`meeting_note_${id}`, val);
+    }
+
+    function populateConclusionNotes() {
+        const parts = [
+            {id: 1, name: "Opening"}, {id: 2, name: "Shebna"}, {id: 3, name: "Gems"}, {id: 4, name: "Reading"},
+            {id: 5, name: "Min 1"}, {id: 6, name: "Min 2"}, {id: 7, name: "Min 3"}, {id: 8, name: "Role Models"},
+            {id: 9, name: "Local Needs"}, {id: 10, name: "CBS"}
+        ];
+        let summary = "";
+        parts.forEach(p => {
+            const n = localStorage.getItem(`meeting_note_${p.id}`);
+            if(n && n.trim()) summary += `[${p.name}]:\n${n}\n\n`;
+        });
+        document.getElementById('all-notes-summary').value = summary;
+    }
+
+    window.onload = () => {
+        for(let i=1; i<=10; i++){
+            const saved = localStorage.getItem(`meeting_note_${i}`);
+            if(saved && document.getElementById(`note-${i}`)) document.getElementById(`note-${i}`).value = saved;
+        }
+    };
+</script>
+</body>
+</html>
